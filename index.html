@@ -1,0 +1,1108 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>React 课程管理页面</title>
+    <style>
+        /* ===== 全局样式重置 ===== */
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', 'PingFang SC', 'Microsoft YaHei', sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        /* ===== 主容器 ===== */
+        .app {
+            max-width: 1000px;
+            margin: 0 auto;
+            background: rgba(255, 255, 255, 0.95);
+            border-radius: 20px;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
+            overflow: hidden;
+            backdrop-filter: blur(10px);
+        }
+
+        /* ===== 头部区域 ===== */
+        .header {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 40px 20px;
+            text-align: center;
+        }
+
+        .header h1 {
+            font-size: 2.5rem;
+            font-weight: 700;
+            margin-bottom: 10px;
+            text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.2);
+        }
+
+        .header p {
+            font-size: 1.1rem;
+            opacity: 0.9;
+        }
+
+        /* ===== 统计区域 ===== */
+        .stats-bar {
+            display: flex;
+            justify-content: center;
+            gap: 30px;
+            padding: 20px;
+            background: #f8f9fa;
+            border-bottom: 1px solid #e9ecef;
+        }
+
+        .stat-item {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            padding: 10px 20px;
+            background: white;
+            border-radius: 10px;
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.08);
+        }
+
+        .stat-item .icon {
+            font-size: 1.5rem;
+        }
+
+        .stat-item .label {
+            color: #6c757d;
+            font-size: 0.9rem;
+        }
+
+        .stat-item .value {
+            font-size: 1.5rem;
+            font-weight: 700;
+            color: #667eea;
+        }
+
+        /* ===== 搜索和筛选区域 ===== */
+        .search-filter-bar {
+            padding: 20px;
+            background: white;
+            border-bottom: 1px solid #e9ecef;
+        }
+
+        .search-box {
+            display: flex;
+            gap: 15px;
+            flex-wrap: wrap;
+        }
+
+        .search-input-wrapper {
+            flex: 1;
+            min-width: 250px;
+            position: relative;
+        }
+
+        .search-input-wrapper input {
+            width: 100%;
+            padding: 12px 16px 12px 45px;
+            border: 2px solid #e9ecef;
+            border-radius: 10px;
+            font-size: 1rem;
+            transition: all 0.3s ease;
+        }
+
+        .search-input-wrapper input:focus {
+            outline: none;
+            border-color: #667eea;
+            box-shadow: 0 0 0 3px rgba(102, 126, 234, 0.1);
+        }
+
+        .search-input-wrapper .search-icon {
+            position: absolute;
+            left: 15px;
+            top: 50%;
+            transform: translateY(-50%);
+            font-size: 1.2rem;
+            color: #adb5bd;
+        }
+
+        .filter-select {
+            padding: 12px 20px;
+            border: 2px solid #e9ecef;
+            border-radius: 10px;
+            font-size: 1rem;
+            cursor: pointer;
+            background: white;
+            transition: all 0.3s ease;
+            min-width: 150px;
+        }
+
+        .filter-select:focus {
+            outline: none;
+            border-color: #667eea;
+        }
+
+        /* ===== 添加课程区域 ===== */
+        .add-section {
+            padding: 25px;
+            background: linear-gradient(135deg, #f8f9fa 0%, #e9ecef 100%);
+            border-bottom: 1px solid #e9ecef;
+        }
+
+        .add-form {
+            display: flex;
+            gap: 15px;
+            flex-wrap: wrap;
+            align-items: flex-end;
+        }
+
+        .form-group {
+            flex: 1;
+            min-width: 200px;
+        }
+
+        .form-group label {
+            display: block;
+            margin-bottom: 8px;
+            font-weight: 600;
+            color: #495057;
+        }
+
+        .form-group input,
+        .form-group textarea,
+        .form-group select {
+            width: 100%;
+            padding: 12px 16px;
+            border: 2px solid #dee2e6;
+            border-radius: 10px;
+            font-size: 1rem;
+            font-family: inherit;
+            transition: all 0.3s ease;
+        }
+
+        .form-group textarea {
+            min-height: 80px;
+            resize: vertical;
+        }
+
+        .form-group input:focus,
+        .form-group textarea:focus,
+        .form-group select:focus {
+            outline: none;
+            border-color: #667eea;
+            box-shadow: 0 0 0 3px rgba(102, 126, 234, 0.15);
+        }
+
+        .form-group input.error,
+        .form-group textarea.error {
+            border-color: #dc3545;
+        }
+
+        .error-message {
+            color: #dc3545;
+            font-size: 0.85rem;
+            margin-top: 5px;
+        }
+
+        .btn {
+            padding: 12px 24px;
+            border: none;
+            border-radius: 10px;
+            font-size: 1rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .btn-primary {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+        }
+
+        .btn-primary:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 20px rgba(102, 126, 234, 0.4);
+        }
+
+        .btn-secondary {
+            background: #6c757d;
+            color: white;
+        }
+
+        .btn-secondary:hover {
+            background: #5a6268;
+        }
+
+        /* ===== 课程列表区域 ===== */
+        .course-list-section {
+            padding: 25px;
+        }
+
+        .section-title {
+            font-size: 1.3rem;
+            font-weight: 700;
+            color: #343a40;
+            margin-bottom: 20px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .course-list {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+            gap: 20px;
+        }
+
+        .course-card {
+            background: white;
+            border-radius: 15px;
+            padding: 20px;
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.08);
+            transition: all 0.3s ease;
+            border: 2px solid transparent;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .course-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 12px 30px rgba(0, 0, 0, 0.15);
+            border-color: #667eea;
+        }
+
+        .course-card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 4px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        }
+
+        .course-card .category-tag {
+            display: inline-block;
+            padding: 4px 12px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            font-size: 0.75rem;
+            font-weight: 600;
+            border-radius: 20px;
+            margin-bottom: 12px;
+        }
+
+        .course-card h3 {
+            font-size: 1.25rem;
+            color: #212529;
+            margin-bottom: 10px;
+            line-height: 1.4;
+        }
+
+        .course-card .description {
+            color: #6c757d;
+            font-size: 0.95rem;
+            line-height: 1.6;
+            margin-bottom: 15px;
+            min-height: 50px;
+        }
+
+        .course-card .card-footer {
+            display: flex;
+            gap: 10px;
+            flex-wrap: wrap;
+        }
+
+        .course-card .btn {
+            flex: 1;
+            min-width: 70px;
+            justify-content: center;
+            padding: 10px 15px;
+            font-size: 0.9rem;
+        }
+
+        .btn-learn {
+            background: linear-gradient(135deg, #11998e 0%, #38ef7d 100%);
+            color: white;
+        }
+
+        .btn-learn:hover {
+            box-shadow: 0 6px 15px rgba(17, 153, 142, 0.4);
+        }
+
+        .btn-edit {
+            background: #ffc107;
+            color: #212529;
+        }
+
+        .btn-edit:hover {
+            background: #e0a800;
+        }
+
+        .btn-delete {
+            background: #dc3545;
+            color: white;
+        }
+
+        .btn-delete:hover {
+            background: #c82333;
+        }
+
+        /* ===== 空状态 ===== */
+        .empty-state {
+            text-align: center;
+            padding: 60px 20px;
+            color: #6c757d;
+        }
+
+        .empty-state .icon {
+            font-size: 4rem;
+            margin-bottom: 20px;
+        }
+
+        .empty-state h3 {
+            font-size: 1.3rem;
+            margin-bottom: 10px;
+        }
+
+        /* ===== 编辑模式 ===== */
+        .course-card.editing {
+            border-color: #ffc107;
+            background: #fffbf0;
+        }
+
+        .edit-form {
+            padding: 15px;
+            background: white;
+            border-radius: 10px;
+            margin-top: 15px;
+        }
+
+        .edit-form .form-group {
+            min-width: 100%;
+        }
+
+        .edit-form .btn-group {
+            display: flex;
+            gap: 10px;
+            margin-top: 15px;
+        }
+
+        /* ===== 提示框 ===== */
+        .toast {
+            position: fixed;
+            top: 20px;
+            right: 20px;
+            padding: 15px 25px;
+            background: white;
+            border-radius: 10px;
+            box-shadow: 0 10px 40px rgba(0, 0, 0, 0.2);
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            z-index: 1000;
+            animation: slideIn 0.3s ease;
+            max-width: 350px;
+        }
+
+        .toast.success {
+            border-left: 4px solid #28a745;
+        }
+
+        .toast.error {
+            border-left: 4px solid #dc3545;
+        }
+
+        .toast.info {
+            border-left: 4px solid #17a2b8;
+        }
+
+        .toast .toast-icon {
+            font-size: 1.5rem;
+        }
+
+        .toast .toast-message {
+            flex: 1;
+            font-size: 0.95rem;
+            color: #212529;
+        }
+
+        @keyframes slideIn {
+            from {
+                transform: translateX(100%);
+                opacity: 0;
+            }
+            to {
+                transform: translateX(0);
+                opacity: 1;
+            }
+        }
+
+        @keyframes slideOut {
+            from {
+                transform: translateX(0);
+                opacity: 1;
+            }
+            to {
+                transform: translateX(100%);
+                opacity: 0;
+            }
+        }
+
+        /* ===== 底部区域 ===== */
+        .footer {
+            background: #343a40;
+            color: white;
+            padding: 30px 20px;
+            text-align: center;
+        }
+
+        .footer-content {
+            max-width: 600px;
+            margin: 0 auto;
+        }
+
+        .footer h3 {
+            font-size: 1.2rem;
+            margin-bottom: 15px;
+        }
+
+        .footer p {
+            color: #adb5bd;
+            font-size: 0.9rem;
+            line-height: 1.6;
+        }
+
+        .footer .tech-stack {
+            display: flex;
+            justify-content: center;
+            gap: 15px;
+            margin-top: 20px;
+            flex-wrap: wrap;
+        }
+
+        .footer .tech-badge {
+            padding: 5px 12px;
+            background: rgba(255, 255, 255, 0.1);
+            border-radius: 20px;
+            font-size: 0.8rem;
+        }
+
+        /* ===== 响应式设计 ===== */
+        @media (max-width: 768px) {
+            .header h1 {
+                font-size: 1.8rem;
+            }
+
+            .stats-bar {
+                flex-direction: column;
+                gap: 10px;
+                align-items: center;
+            }
+
+            .stat-item {
+                width: 100%;
+                max-width: 300px;
+                justify-content: center;
+            }
+
+            .search-box {
+                flex-direction: column;
+            }
+
+            .filter-select {
+                width: 100%;
+            }
+
+            .course-list {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div id="root"></div>
+
+    <!-- React CDN -->
+    <script crossorigin src="https://unpkg.com/react@18/umd/react.development.js"></script>
+    <script crossorigin src="https://unpkg.com/react-dom@18/umd/react-dom.development.js"></script>
+    <script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
+
+    <script type="text/babel">
+        const { useState, useEffect, useRef, useMemo, useCallback } = React;
+
+        // ===== 自定义 Hook: useDebounce =====
+        function useDebounce(value, delay = 300) {
+            const [debouncedValue, setDebouncedValue] = useState(value);
+
+            useEffect(() => {
+                const handler = setTimeout(() => {
+                    setDebouncedValue(value);
+                }, delay);
+
+                return () => {
+                    clearTimeout(handler);
+                };
+            }, [value, delay]);
+
+            return debouncedValue;
+        }
+
+        // ===== 自定义 Hook: useLocalStorage =====
+        function useLocalStorage(key, initialValue) {
+            // 从 localStorage 获取初始值
+            const [storedValue, setStoredValue] = useState(() => {
+                try {
+                    const item = window.localStorage.getItem(key);
+                    return item ? JSON.parse(item) : initialValue;
+                } catch (error) {
+                    console.error('读取 localStorage 失败:', error);
+                    return initialValue;
+                }
+            });
+
+            // 保存到 localStorage
+            useEffect(() => {
+                try {
+                    window.localStorage.setItem(key, JSON.stringify(storedValue));
+                } catch (error) {
+                    console.error('保存到 localStorage 失败:', error);
+                }
+            }, [key, storedValue]);
+
+            return [storedValue, setStoredValue];
+        }
+
+        // ===== Toast 组件 =====
+        function Toast({ message, type, onClose }) {
+            useEffect(() => {
+                const timer = setTimeout(() => {
+                    onClose();
+                }, 3000);
+                return () => clearTimeout(timer);
+            }, [onClose]);
+
+            const icons = {
+                success: '✅',
+                error: '❌',
+                info: 'ℹ️'
+            };
+
+            return (
+                <div className={`toast ${type}`}>
+                    <span className="toast-icon">{icons[type]}</span>
+                    <span className="toast-message">{message}</span>
+                </div>
+            );
+        }
+
+        // ===== Header 组件 =====
+        function Header({ title, subtitle }) {
+            return (
+                <header className="header">
+                    <h1>{title}</h1>
+                    <p>{subtitle}</p>
+                </header>
+            );
+        }
+
+        // ===== StatsBar 组件 =====
+        function StatsBar({ courses, filteredCount }) {
+            const totalCourses = courses.length;
+            const frontEndCount = courses.filter(c => c.category === 'frontend').length;
+            const backEndCount = courses.filter(c => c.category === 'backend').length;
+            const otherCount = courses.filter(c => c.category === 'other').length;
+
+            return (
+                <div className="stats-bar">
+                    <div className="stat-item">
+                        <span className="icon">📚</span>
+                        <div>
+                            <div className="label">课程总数</div>
+                            <div className="value">{totalCourses}</div>
+                        </div>
+                    </div>
+                    <div className="stat-item">
+                        <span className="icon">🎯</span>
+                        <div>
+                            <div className="label">显示数量</div>
+                            <div className="value">{filteredCount}</div>
+                        </div>
+                    </div>
+                    <div className="stat-item">
+                        <span className="icon">💻</span>
+                        <div>
+                            <div className="label">前端课程</div>
+                            <div className="value">{frontEndCount}</div>
+                        </div>
+                    </div>
+                    <div className="stat-item">
+                        <span className="icon">⚙️</span>
+                        <div>
+                            <div className="label">后端课程</div>
+                            <div className="value">{backEndCount}</div>
+                        </div>
+                    </div>
+                    <div className="stat-item">
+                        <span className="icon">📦</span>
+                        <div>
+                            <div className="label">其他课程</div>
+                            <div className="value">{otherCount}</div>
+                        </div>
+                    </div>
+                </div>
+            );
+        }
+
+        // ===== SearchFilterBar 组件 =====
+        function SearchFilterBar({ searchTerm, setSearchTerm, category, setCategory }) {
+            return (
+                <div className="search-filter-bar">
+                    <div className="search-box">
+                        <div className="search-input-wrapper">
+                            <span className="search-icon">🔍</span>
+                            <input
+                                type="text"
+                                placeholder="搜索课程名称..."
+                                value={searchTerm}
+                                onChange={(e) => setSearchTerm(e.target.value)}
+                            />
+                        </div>
+                        <select
+                            className="filter-select"
+                            value={category}
+                            onChange={(e) => setCategory(e.target.value)}
+                        >
+                            <option value="all">全部分类</option>
+                            <option value="frontend">前端开发</option>
+                            <option value="backend">后端开发</option>
+                            <option value="other">其他</option>
+                        </select>
+                    </div>
+                </div>
+            );
+        }
+
+        // ===== AddCourseForm 组件 =====
+        function AddCourseForm({ onAddCourse, inputRef }) {
+            const [name, setName] = useState('');
+            const [desc, setDesc] = useState('');
+            const [category, setCategory] = useState('frontend');
+            const [error, setError] = useState('');
+
+            const handleSubmit = (e) => {
+                e.preventDefault();
+                if (!name.trim()) {
+                    setError('请输入课程名称');
+                    return;
+                }
+                if (!desc.trim()) {
+                    setError('请输入课程简介');
+                    return;
+                }
+                onAddCourse({ name: name.trim(), desc: desc.trim(), category });
+                setName('');
+                setDesc('');
+                setCategory('frontend');
+                setError('');
+            };
+
+            return (
+                <div className="add-section">
+                    <form className="add-form" onSubmit={handleSubmit}>
+                        <div className="form-group">
+                            <label>课程名称 *</label>
+                            <input
+                                ref={inputRef}
+                                type="text"
+                                placeholder="请输入课程名称"
+                                value={name}
+                                onChange={(e) => {
+                                    setName(e.target.value);
+                                    setError('');
+                                }}
+                                className={error && !name.trim() ? 'error' : ''}
+                            />
+                        </div>
+                        <div className="form-group">
+                            <label>课程简介 *</label>
+                            <textarea
+                                placeholder="请输入课程简介"
+                                value={desc}
+                                onChange={(e) => {
+                                    setDesc(e.target.value);
+                                    setError('');
+                                }}
+                                className={error && !desc.trim() ? 'error' : ''}
+                            />
+                        </div>
+                        <div className="form-group">
+                            <label>课程分类</label>
+                            <select
+                                value={category}
+                                onChange={(e) => setCategory(e.target.value)}
+                            >
+                                <option value="frontend">前端开发</option>
+                                <option value="backend">后端开发</option>
+                                <option value="other">其他</option>
+                            </select>
+                        </div>
+                        <button type="submit" className="btn btn-primary">
+                            ➕ 添加课程
+                        </button>
+                    </form>
+                    {error && <div className="error-message">{error}</div>}
+                </div>
+            );
+        }
+
+        // ===== CourseCard 组件 =====
+        function CourseCard({ course, onLearn, onEdit, onDelete }) {
+            const [isEditing, setIsEditing] = useState(false);
+            const [editName, setEditName] = useState(course.name);
+            const [editDesc, setEditDesc] = useState(course.desc);
+            const [editCategory, setEditCategory] = useState(course.category);
+
+            const categoryNames = {
+                frontend: '前端开发',
+                backend: '后端开发',
+                other: '其他'
+            };
+
+            const handleSaveEdit = () => {
+                if (!editName.trim() || !editDesc.trim()) {
+                    return;
+                }
+                onEdit(course.id, {
+                    name: editName.trim(),
+                    desc: editDesc.trim(),
+                    category: editCategory
+                });
+                setIsEditing(false);
+            };
+
+            const handleCancelEdit = () => {
+                setEditName(course.name);
+                setEditDesc(course.desc);
+                setEditCategory(course.category);
+                setIsEditing(false);
+            };
+
+            return (
+                <div className={`course-card ${isEditing ? 'editing' : ''}`}>
+                    <span className="category-tag">{categoryNames[course.category]}</span>
+                    
+                    {!isEditing ? (
+                        <>
+                            <h3>{course.name}</h3>
+                            <p className="description">{course.desc}</p>
+                            <div className="card-footer">
+                                <button
+                                    className="btn btn-learn"
+                                    onClick={() => onLearn(course.name)}
+                                >
+                                    📖 学习
+                                </button>
+                                <button
+                                    className="btn btn-edit"
+                                    onClick={() => setIsEditing(true)}
+                                >
+                                    ✏️ 编辑
+                                </button>
+                                <button
+                                    className="btn btn-delete"
+                                    onClick={() => onDelete(course.id)}
+                                >
+                                    🗑️ 删除
+                                </button>
+                            </div>
+                        </>
+                    ) : (
+                        <div className="edit-form">
+                            <div className="form-group">
+                                <label>课程名称</label>
+                                <input
+                                    type="text"
+                                    value={editName}
+                                    onChange={(e) => setEditName(e.target.value)}
+                                />
+                            </div>
+                            <div className="form-group">
+                                <label>课程简介</label>
+                                <textarea
+                                    value={editDesc}
+                                    onChange={(e) => setEditDesc(e.target.value)}
+                                />
+                            </div>
+                            <div className="form-group">
+                                <label>课程分类</label>
+                                <select
+                                    value={editCategory}
+                                    onChange={(e) => setEditCategory(e.target.value)}
+                                >
+                                    <option value="frontend">前端开发</option>
+                                    <option value="backend">后端开发</option>
+                                    <option value="other">其他</option>
+                                </select>
+                            </div>
+                            <div className="btn-group">
+                                <button
+                                    className="btn btn-primary"
+                                    onClick={handleSaveEdit}
+                                >
+                                    💾 保存
+                                </button>
+                                <button
+                                    className="btn btn-secondary"
+                                    onClick={handleCancelEdit}
+                                >
+                                    ❌ 取消
+                                </button>
+                            </div>
+                        </div>
+                    )}
+                </div>
+            );
+        }
+
+        // ===== CourseList 组件 =====
+        function CourseList({ courses, onLearn, onEdit, onDelete }) {
+            if (courses.length === 0) {
+                return (
+                    <div className="course-list-section">
+                        <h2 className="section-title">📋 课程列表</h2>
+                        <div className="empty-state">
+                            <div className="icon">📭</div>
+                            <h3>暂无课程</h3>
+                            <p>请添加新课程开始学习吧！</p>
+                        </div>
+                    </div>
+                );
+            }
+
+            return (
+                <div className="course-list-section">
+                    <h2 className="section-title">
+                        📋 课程列表
+                        <span style={{ fontSize: '0.9rem', color: '#6c757d', fontWeight: 'normal' }}>
+                            (共 {courses.length} 门课程)
+                        </span>
+                    </h2>
+                    <div className="course-list">
+                        {courses.map((course) => (
+                            <CourseCard
+                                key={course.id}
+                                course={course}
+                                onLearn={onLearn}
+                                onEdit={onEdit}
+                                onDelete={onDelete}
+                            />
+                        ))}
+                    </div>
+                </div>
+            );
+        }
+
+        // ===== Footer 组件 =====
+        function Footer() {
+            return (
+                <footer className="footer">
+                    <div className="footer-content">
+                        <h3>🎓 React 课程管理实验</h3>
+                        <p>
+                            本项目基于 React Hooks 开发，展示了 useState、useEffect、useRef、<br/>
+                            useMemo、useCallback 及自定义 Hook 的综合应用。
+                        </p>
+                        <div className="tech-stack">
+                            <span className="tech-badge">⚛️ React 18</span>
+                            <span className="tech-badge">🪝 useState</span>
+                            <span className="tech-badge">🪝 useEffect</span>
+                            <span className="tech-badge">🪝 useRef</span>
+                            <span className="tech-badge">🪝 useMemo</span>
+                            <span className="tech-badge">🪝 useCallback</span>
+                            <span className="tech-badge">💾 localStorage</span>
+                        </div>
+                    </div>
+                </footer>
+            );
+        }
+
+        // ===== 主应用 App 组件 =====
+        function App() {
+            // 初始课程数据
+            const initialCourses = [
+                {
+                    id: 1,
+                    name: 'React 基础入门',
+                    desc: '学习 React 的核心概念，包括组件、JSX、props 和 state 管理。',
+                    category: 'frontend'
+                },
+                {
+                    id: 2,
+                    name: 'JavaScript 高级编程',
+                    desc: '深入理解 JavaScript 作用域、闭包、原型链、异步编程等高级特性。',
+                    category: 'frontend'
+                },
+                {
+                    id: 3,
+                    name: 'Node.js 后端开发',
+                    desc: '使用 Node.js 和 Express 构建高性能后端 API 服务。',
+                    category: 'backend'
+                },
+                {
+                    id: 4,
+                    name: 'MongoDB 数据库',
+                    desc: '学习 NoSQL 数据库 MongoDB 的数据建模和查询优化。',
+                    category: 'backend'
+                },
+                {
+                    id: 5,
+                    name: 'Git 版本控制',
+                    desc: '掌握 Git 工作流、分支管理、代码合并与冲突解决。',
+                    category: 'other'
+                }
+            ];
+
+            // 使用 useLocalStorage Hook 管理课程数据
+            const [courses, setCourses] = useLocalStorage('react-courses', initialCourses);
+            
+            // 搜索和筛选状态
+            const [searchTerm, setSearchTerm] = useState('');
+            const [category, setCategory] = useState('all');
+            
+            // Toast 状态
+            const [toast, setToast] = useState(null);
+            
+            // 输入框引用
+            const inputRef = useRef(null);
+
+            // 防抖搜索关键词
+            const debouncedSearchTerm = useDebounce(searchTerm, 300);
+
+            // 显示提示信息
+            const showToast = useCallback((message, type = 'info') => {
+                setToast({ message, type });
+            }, []);
+
+            // 隐藏提示信息
+            const hideToast = useCallback(() => {
+                setToast(null);
+            }, []);
+
+            // 学习按钮点击处理
+            const handleLearn = useCallback((courseName) => {
+                showToast(`🎉 正在学习：${courseName}`, 'success');
+            }, [showToast]);
+
+            // 添加课程
+            const handleAddCourse = useCallback((newCourse) => {
+                const course = {
+                    id: Date.now(),
+                    ...newCourse
+                };
+                setCourses(prevCourses => [course, ...prevCourses]);
+                showToast(`✅ 成功添加课程：${newCourse.name}`, 'success');
+                
+                // 使用 useRef 自动聚焦
+                if (inputRef.current) {
+                    inputRef.current.focus();
+                }
+            }, [setCourses, showToast]);
+
+            // 删除课程
+            const handleDeleteCourse = useCallback((id) => {
+                const courseToDelete = courses.find(c => c.id === id);
+                setCourses(prevCourses => prevCourses.filter(course => course.id !== id));
+                if (courseToDelete) {
+                    showToast(`🗑️ 已删除课程：${courseToDelete.name}`, 'info');
+                }
+            }, [courses, setCourses, showToast]);
+
+            // 编辑课程
+            const handleEditCourse = useCallback((id, updatedCourse) => {
+                setCourses(prevCourses => 
+                    prevCourses.map(course => 
+                        course.id === id ? { ...course, ...updatedCourse } : course
+                    )
+                );
+                showToast(`✏️ 已更新课程：${updatedCourse.name}`, 'success');
+            }, [setCourses, showToast]);
+
+            // 使用 useMemo 缓存过滤后的课程列表
+            const filteredCourses = useMemo(() => {
+                return courses.filter(course => {
+                    // 按名称搜索
+                    const matchesSearch = course.name.toLowerCase()
+                        .includes(debouncedSearchTerm.toLowerCase());
+                    // 按分类筛选
+                    const matchesCategory = category === 'all' || course.category === category;
+                    return matchesSearch && matchesCategory;
+                });
+            }, [courses, debouncedSearchTerm, category]);
+
+            // 页面加载时聚焦输入框
+            useEffect(() => {
+                if (inputRef.current) {
+                    inputRef.current.focus();
+                }
+            }, []);
+
+            return (
+                <div className="app">
+                    <Header 
+                        title="📚 React 课程管理" 
+                        subtitle="基于 Hooks 的课程管理页面实验"
+                    />
+                    
+                    <StatsBar 
+                        courses={courses} 
+                        filteredCount={filteredCourses.length} 
+                    />
+                    
+                    <SearchFilterBar 
+                        searchTerm={searchTerm}
+                        setSearchTerm={setSearchTerm}
+                        category={category}
+                        setCategory={setCategory}
+                    />
+                    
+                    <AddCourseForm 
+                        onAddCourse={handleAddCourse}
+                        inputRef={inputRef}
+                    />
+                    
+                    <CourseList 
+                        courses={filteredCourses}
+                        onLearn={handleLearn}
+                        onEdit={handleEditCourse}
+                        onDelete={handleDeleteCourse}
+                    />
+                    
+                    <Footer />
+                    
+                    {toast && (
+                        <Toast 
+                            message={toast.message}
+                            type={toast.type}
+                            onClose={hideToast}
+                        />
+                    )}
+                </div>
+            );
+        }
+
+        // 渲染应用
+        const root = ReactDOM.createRoot(document.getElementById('root'));
+        root.render(
+            <React.StrictMode>
+                <App />
+            </React.StrictMode>
+        );
+    </script>
+</body>
+</html>
